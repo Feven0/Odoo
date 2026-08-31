@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_company_form_construction" model="ir.ui.view">
+        <field name="name">res.company.form.construction</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="company_name_am" placeholder="የኩባንያ ስም"/>
+            </xpath>
+            <xpath expr="//field[@name='logo']" position="after">
+                <field name="stamp" widget="image" class="oe_avatar"
+                       options="{'preview_image': 'stamp'}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,12 @@
+# Odoo / Python
+*.pyc
+__pycache__/
+*.log
+
+# Local editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Docker volumes are named volumes (not committed), but ignore any local overrides
+docker-compose.override.yml

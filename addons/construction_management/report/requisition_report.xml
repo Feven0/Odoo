@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="action_report_material_requisition" model="ir.actions.report">
+            <field name="name">Material Requisition</field>
+            <field name="model">construction.material.requisition</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">construction_management.report_material_requisition</field>
+            <field name="report_file">construction_management.report_material_requisition</field>
+            <field name="binding_model_id" ref="model_construction_material_requisition"/>
+            <field name="binding_type">report</field>
+        </record>
+
+    </data>
+</odoo>

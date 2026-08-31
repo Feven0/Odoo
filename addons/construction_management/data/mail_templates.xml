@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="mail_template_requisition_submitted" model="mail.template">
+            <field name="name">Requisition: Submitted for Approval</field>
+            <field name="model_id" ref="model_construction_material_requisition"/>
+            <field name="subject">Material Requisition {{ object.name }} awaits approval</field>
+            <field name="email_from">{{ (object.company_id.email or user.email) }}</field>
+            <field name="email_to">{{ object.project_id.user_id.email or '' }}</field>
+            <field name="body_html" type="html">
+                <div style="margin:0px;padding:0px;">
+                    <p>Hello,</p>
+                    <p>A new material requisition <strong t-out="object.name or ''">MR/2026/00001</strong>
+                       for project <strong t-out="object.project_id.name or ''"></strong>
+                       has been submitted by <t t-out="object.requested_by.name or ''"></t>
+                       and is awaiting Project Manager approval.</p>
+                    <p>Estimated total:
+                       <strong t-out="format_amount(object.estimated_total, object.currency_id) or ''"></strong></p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <record id="mail_template_requisition_approved" model="mail.template">
+            <field name="name">Requisition: Approved</field>
+            <field name="model_id" ref="model_construction_material_requisition"/>
+            <field name="subject">Material Requisition {{ object.name }} approved</field>
+            <field name="email_from">{{ (object.company_id.email or user.email) }}</field>
+            <field name="email_to">{{ object.requested_by.email or '' }}</field>
+            <field name="body_html" type="html">
+                <div style="margin:0px;padding:0px;">
+                    <p>Hello <t t-out="object.requested_by.name or ''"></t>,</p>
+                    <p>Your material requisition <strong t-out="object.name or ''"></strong>
+                       has been fully approved and RFQs have been generated for procurement.</p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <record id="mail_template_requisition_rejected" model="mail.template">
+            <field name="name">Requisition: Rejected</field>
+            <field name="model_id" ref="model_construction_material_requisition"/>
+            <field name="subject">Material Requisition {{ object.name }} rejected</field>
+            <field name="email_from">{{ (object.company_id.email or user.email) }}</field>
+            <field name="email_to">{{ object.requested_by.email or '' }}</field>
+            <field name="body_html" type="html">
+                <div style="margin:0px;padding:0px;">
+                    <p>Hello <t t-out="object.requested_by.name or ''"></t>,</p>
+                    <p>Your material requisition <strong t-out="object.name or ''"></strong>
+                       has been rejected.</p>
+                    <p><strong>Reason:</strong> <t t-out="object.reject_reason or ''"></t></p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

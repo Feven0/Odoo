@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_material_requisition_form" model="ir.ui.view">
+        <field name="name">construction.material.requisition.form</field>
+        <field name="model">construction.material.requisition</field>
+        <field name="arch" type="xml">
+            <form string="Material Requisition">
+                <header>
+                    <button name="action_submit" type="object" string="Submit for Approval"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve_pm" type="object" string="Approve (PM)"
+                            class="oe_highlight" invisible="state != 'to_pm'"
+                            groups="construction_management.group_construction_project_manager"/>
+                    <button name="action_approve_procurement" type="object"
+                            string="Approve (Procurement)" class="oe_highlight"
+                            invisible="state != 'to_procurement'"
+                            groups="construction_management.group_construction_procurement"/>
+                    <button name="action_approve_manager" type="object"
+                            string="Approve &amp; Generate RFQ" class="oe_highlight"
+                            invisible="state != 'to_manager'"
+                            groups="construction_management.group_construction_manager"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            class="btn-danger"
+                            invisible="state not in ('to_pm', 'to_procurement', 'to_manager')"
+                            groups="construction_management.group_construction_project_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            class="btn-secondary"
+                            invisible="state in ('draft', 'approved', 'rejected', 'cancelled')"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state not in ('rejected', 'cancelled')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,to_pm,to_procurement,to_manager,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_purchase_orders" type="object"
+                                class="oe_stat_button" icon="fa-shopping-cart"
+                                invisible="purchase_order_count == 0">
+                            <field name="purchase_order_count" widget="statinfo" string="RFQs"/>
+                        </button>
+                        <button name="action_view_manufacturing_orders" type="object"
+                                class="oe_stat_button" icon="fa-wrench"
+                                invisible="manufacturing_order_count == 0">
+                            <field name="manufacturing_order_count" widget="statinfo" string="Mfg Orders"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Approved" bg_color="text-bg-success"
+                            invisible="state != 'approved'"/>
+                    <widget name="web_ribbon" title="Rejected" bg_color="text-bg-danger"
+                            invisible="state != 'rejected'"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not is_over_budget">
+                        This requisition exceeds the remaining material budget
+                        and will require Construction Manager approval.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id" readonly="state != 'draft'"/>
+                            <field name="analytic_account_id"/>
+                            <field name="requested_by" readonly="state != 'draft'"/>
+                            <field name="priority" widget="priority"/>
+                            <field name="urgency_reason" invisible="priority != '1'"
+                                   required="priority == '1'"/>
+                        </group>
+                        <group>
+                            <field name="date_request" readonly="state != 'draft'"/>
+                            <field name="required_date" readonly="state != 'draft'"/>
+                            <field name="budget_remaining"/>
+                            <field name="requires_manager"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Materials" name="materials">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="name"/>
+                                    <field name="product_qty"/>
+                                    <field name="product_uom_id"/>
+                                    <field name="price_unit"/>
+                                    <field name="price_subtotal" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="estimated_total"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Internal notes..."/>
+                            <field name="reject_reason" placeholder="Rejection reason (required to reject)..."
+                                   invisible="state not in ('to_pm', 'to_procurement', 'to_manager', 'rejected')"/>
+                        </page>
+                        <page string="Approvals" name="approvals">
+                            <group>
+                                <group string="Project Manager">
+                                    <field name="pm_approver_id"/>
+                                    <field name="pm_approved_on"/>
+                                </group>
+                                <group string="Procurement">
+                                    <field name="procurement_approver_id"/>
+                                    <field name="procurement_approved_on"/>
+                                </group>
+                                <group string="Manager">
+                                    <field name="manager_approver_id"/>
+                                    <field name="manager_approved_on"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_material_requisition_list" model="ir.ui.view">
+        <field name="name">construction.material.requisition.list</field>
+        <field name="model">construction.material.requisition</field>
+        <field name="arch" type="xml">
+            <list string="Material Requisitions"
+                  decoration-info="state == 'draft'"
+                  decoration-warning="state in ('to_pm', 'to_procurement', 'to_manager')"
+                  decoration-success="state == 'approved'"
+                  decoration-danger="state == 'rejected'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="requested_by"/>
+                <field name="date_request"/>
+                <field name="required_date"/>
+                <field name="priority" widget="priority"/>
+                <field name="estimated_total" sum="Total"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state in ('to_pm', 'to_procurement', 'to_manager')"
+                       decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_material_requisition_search" model="ir.ui.view">
+        <field name="name">construction.material.requisition.search</field>
+        <field name="model">construction.material.requisition</field>
+        <field name="arch" type="xml">
+            <search string="Material Requisitions">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="requested_by"/>
+                <filter name="my_requests" string="My Requests"
+                        domain="[('requested_by', '=', uid)]"/>
+                <separator/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="to_pm" string="PM Approval" domain="[('state', '=', 'to_pm')]"/>
+                <filter name="to_procurement" string="Procurement"
+                        domain="[('state', '=', 'to_procurement')]"/>
+                <filter name="to_manager" string="Manager Approval"
+                        domain="[('state', '=', 'to_manager')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_project" string="Project"
+                            context="{'group_by': 'project_id'}"/>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_requested_by" string="Requested By"
+                            context="{'group_by': 'requested_by'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_material_requisition" model="ir.actions.act_window">
+        <field name="name">Material Requisitions</field>
+        <field name="res_model">construction.material.requisition</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_material_requisition_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first material requisition
+            </p><p>
+                Requisitions flow through Site Engineer, Project Manager and
+                Procurement approvals before generating RFQs.
+            </p>
+        </field>
+    </record>
+
+</odoo>

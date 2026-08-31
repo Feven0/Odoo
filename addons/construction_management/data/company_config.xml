@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Default high-value quotation approval threshold -->
+        <record id="param_quotation_approval_threshold" model="ir.config_parameter">
+            <field name="key">construction_management.quotation_approval_threshold</field>
+            <field name="value">100000.0</field>
+        </record>
+
+        <!-- Max line discount (%) allowed before manager approval on quotations -->
+        <record id="param_quotation_discount_threshold" model="ir.config_parameter">
+            <field name="key">construction_management.quotation_discount_threshold</field>
+            <field name="value">15.0</field>
+        </record>
+
+        <!-- Requisition value above which Construction Manager approval is required -->
+        <record id="param_requisition_manager_threshold" model="ir.config_parameter">
+            <field name="key">construction_management.requisition_manager_threshold</field>
+            <field name="value">200000.0</field>
+        </record>
+
+        <!-- Enable double validation on purchase orders above a limit -->
+        <record id="base.main_company" model="res.company">
+            <field name="po_double_validation">two_step</field>
+            <field name="po_double_validation_amount">50000.0</field>
+        </record>
+
+    </data>
+</odoo>

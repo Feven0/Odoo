@@ -1,0 +1,96 @@
+.o_construction_dashboard {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #f4f6f9;
+
+    .o_cd_content {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 1rem;
+    }
+
+    .o_cd_loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: #6c757d;
+    }
+
+    .o_cd_title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1a2b3c;
+    }
+
+    // KPI cards
+    .o_cd_card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        height: 100%;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+
+        &.o_cd_click {
+            cursor: pointer;
+
+            &:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+            }
+        }
+    }
+
+    .o_cd_kpi_label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6c757d;
+    }
+
+    .o_cd_kpi_value {
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: #1a2b3c;
+        line-height: 1.2;
+    }
+
+    .o_cd_kpi_sub {
+        font-size: 0.8rem;
+        color: #6c757d;
+
+        i {
+            margin-right: 0.25rem;
+        }
+    }
+
+    .o_cd_progress {
+        height: 6px;
+        border-radius: 4px;
+    }
+
+    // Chart panels
+    .o_cd_panel {
+        background: #fff;
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        height: 100%;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .o_cd_panel_title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #1a2b3c;
+        margin-bottom: 0.75rem;
+    }
+
+    .o_cd_canvas_wrap {
+        position: relative;
+        height: 260px;
+    }
+}

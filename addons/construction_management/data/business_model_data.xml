@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Product category for construction materials -->
+        <record id="product_category_construction" model="product.category">
+            <field name="name">Construction Materials</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,37 @@
+flowchart TD
+    START(["Start"]) --> DRAFT["STAGE 1: Draft<br/>Created by Site Engineer<br/>Add project + material lines"]
+
+    DRAFT -->|"Submit for Approval"| V{"Validations:<br/>has lines? qty > 0?<br/>UoM set? urgency justified?<br/>required date valid?"}
+    V -->|"Fail"| DRAFT
+    V -->|"Pass"| PM["STAGE 2: PM Approval<br/>(amber)"]
+
+    PM -->|"Approve (Project Manager)"| PROC["STAGE 3: Procurement Review<br/>(amber)"]
+    PM -->|"Reject + reason"| REJ["Rejected (red)"]
+    PM -->|"Cancel"| CAN["Cancelled (grey)"]
+
+    PROC -->|"Approve (Procurement Officer)"| BUD{"Budget / Value check:<br/>over remaining budget<br/>OR total > 200k?"}
+    PROC -->|"Reject + reason"| REJ
+    PROC -->|"Cancel"| CAN
+
+    BUD -->|"No - within limits"| APP["STAGE 5: Approved (green)"]
+    BUD -->|"Yes - escalate"| MGR["STAGE 4: Manager Approval<br/>(amber)"]
+
+    MGR -->|"Approve (Construction Manager)"| APP
+    MGR -->|"Reject + reason"| REJ
+
+    APP --> GEN["Auto-generate procurement:<br/>RFQ for Buy items,<br/>Manufacturing Order for Make items<br/>(analytic linked to project)"]
+    GEN --> DONE(["End"])
+
+    REJ -->|"Reset to Draft"| DRAFT
+    CAN -->|"Reset to Draft"| DRAFT
+
+    classDef amber fill:#ffe08a,stroke:#b8860b,color:#000;
+    classDef green fill:#b7e4c7,stroke:#2d6a4f,color:#000;
+    classDef red fill:#ffb3b3,stroke:#c1121f,color:#000;
+    classDef grey fill:#dcdcdc,stroke:#6c757d,color:#000;
+    classDef blue fill:#cfe2ff,stroke:#084298,color:#000;
+    class DRAFT blue;
+    class PM,PROC,MGR amber;
+    class APP green;
+    class REJ red;
+    class CAN grey;

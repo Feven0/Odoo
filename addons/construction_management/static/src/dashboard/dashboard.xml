@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="construction_management.Dashboard">
+        <div class="o_construction_dashboard o_action">
+            <div t-if="state.loading" class="o_cd_loading">
+                <i class="fa fa-circle-o-notch fa-spin fa-2x"/>
+                <span class="ms-2">Loading analytics…</span>
+            </div>
+
+            <div t-elif="state.error" class="alert alert-danger m-4" role="alert">
+                <t t-esc="state.error"/>
+            </div>
+
+            <div t-else="" class="o_cd_content">
+                <div class="o_cd_header d-flex justify-content-end align-items-center mb-3">
+                    <div class="o_cd_actions">
+                        <button class="btn btn-secondary btn-sm me-2" t-on-click="openProjects">
+                            <i class="fa fa-building me-1"/> Projects
+                        </button>
+                        <button class="btn btn-primary btn-sm" t-on-click="openAnalysis">
+                            <i class="fa fa-line-chart me-1"/> Deep Analysis
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI CARDS -->
+                <div class="o_cd_kpis row g-3 mb-4">
+                    <div class="col-6 col-lg-3">
+                        <div class="o_cd_card o_cd_click" t-on-click="() => this.openProjects()">
+                            <div class="o_cd_kpi_label">Active Projects</div>
+                            <div class="o_cd_kpi_value" t-esc="kpis.total_projects"/>
+                            <div class="o_cd_kpi_sub">
+                                <i class="fa fa-exclamation-triangle text-danger"/>
+                                <t t-esc="kpis.projects_over_budget"/> over budget
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="o_cd_card">
+                            <div class="o_cd_kpi_label">Portfolio Contract Value</div>
+                            <div class="o_cd_kpi_value" t-esc="formatMoney(kpis.contract_value)"/>
+                            <div class="o_cd_kpi_sub">
+                                Budget: <t t-esc="formatMoney(kpis.material_budget)"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="o_cd_card">
+                            <div class="o_cd_kpi_label">Material Committed</div>
+                            <div class="o_cd_kpi_value" t-esc="formatMoney(kpis.committed)"/>
+                            <div class="o_cd_kpi_sub">
+                                <t t-esc="kpis.utilization"/>% of budget used
+                            </div>
+                            <div class="progress o_cd_progress mt-2">
+                                <div class="progress-bar"
+                                     t-att-class="kpis.utilization > 90 ? 'bg-danger' : (kpis.utilization > 70 ? 'bg-warning' : 'bg-success')"
+                                     t-attf-style="width: {{ Math.min(kpis.utilization, 100) }}%"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="o_cd_card o_cd_click"
+                             t-on-click="() => this.openRequisitions([['state','in',['draft','to_pm','to_procurement','to_manager']]], 'Open Requisitions')">
+                            <div class="o_cd_kpi_label">Open Requisitions</div>
+                            <div class="o_cd_kpi_value" t-esc="kpis.open_requisitions"/>
+                            <div class="o_cd_kpi_sub">
+                                <i class="fa fa-clock-o text-danger"/>
+                                <t t-esc="kpis.overdue_requisitions"/> overdue
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHARTS -->
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="o_cd_panel">
+                            <h5 class="o_cd_panel_title">Budget vs Commitment by Project</h5>
+                            <div class="o_cd_canvas_wrap"><canvas t-ref="budgetChart"/></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="o_cd_panel">
+                            <h5 class="o_cd_panel_title">Material Spend Breakdown</h5>
+                            <div class="o_cd_canvas_wrap"><canvas t-ref="spendChart"/></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="o_cd_panel">
+                            <h5 class="o_cd_panel_title">Requisition Trend (last 12 months)</h5>
+                            <div class="o_cd_canvas_wrap"><canvas t-ref="trendChart"/></div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="o_cd_panel">
+                            <h5 class="o_cd_panel_title">Requisitions by Stage</h5>
+                            <div class="o_cd_canvas_wrap"><canvas t-ref="stateChart"/></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="o_cd_panel">
+                            <h5 class="o_cd_panel_title">Projects by Type</h5>
+                            <div class="o_cd_canvas_wrap"><canvas t-ref="typeChart"/></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="o_cd_panel">
+                            <h5 class="o_cd_panel_title">Fulfilment: Buy vs Make</h5>
+                            <div class="o_cd_canvas_wrap"><canvas t-ref="fulfilmentChart"/></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

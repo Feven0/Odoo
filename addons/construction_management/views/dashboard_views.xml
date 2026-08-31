@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_construction_dashboard" model="ir.actions.client">
+        <field name="name">Construction Dashboard</field>
+        <field name="tag">construction_dashboard</field>
+    </record>
+
+    <record id="view_material_requisition_graph" model="ir.ui.view">
+        <field name="name">construction.material.requisition.graph</field>
+        <field name="model">construction.material.requisition</field>
+        <field name="arch" type="xml">
+            <graph string="Requisitions Analysis" type="bar">
+                <field name="project_id"/>
+                <field name="estimated_total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_material_requisition_pivot" model="ir.ui.view">
+        <field name="name">construction.material.requisition.pivot</field>
+        <field name="model">construction.material.requisition</field>
+        <field name="arch" type="xml">
+            <pivot string="Requisitions Analysis">
+                <field name="project_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="estimated_total" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_requisition_dashboard" model="ir.actions.act_window">
+        <field name="name">Requisitions Analysis</field>
+        <field name="res_model">construction.material.requisition</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="search_view_id" ref="view_material_requisition_search"/>
+    </record>
+
+</odoo>

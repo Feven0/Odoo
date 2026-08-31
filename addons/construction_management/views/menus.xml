@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_construction_root"
+              name="Construction"
+              sequence="10"
+              action="action_construction_dashboard"
+              groups="construction_management.group_construction_site_engineer"/>
+
+    <menuitem id="menu_construction_dashboard"
+              name="Dashboard"
+              parent="menu_construction_root"
+              action="action_construction_dashboard"
+              sequence="1"/>
+
+    <menuitem id="menu_construction_operations"
+              name="Operations"
+              parent="menu_construction_root"
+              sequence="10"/>
+
+    <menuitem id="menu_material_requisition"
+              name="Material Requisitions"
+              parent="menu_construction_operations"
+              action="action_material_requisition"
+              sequence="10"/>
+
+    <menuitem id="menu_construction_projects"
+              name="Projects"
+              parent="menu_construction_operations"
+              action="project.open_view_project_all"
+              sequence="20"/>
+
+    <menuitem id="menu_construction_reporting"
+              name="Reporting"
+              parent="menu_construction_root"
+              sequence="90"
+              groups="construction_management.group_construction_manager"/>
+
+    <menuitem id="menu_requisition_dashboard"
+              name="Requisitions Analysis"
+              parent="menu_construction_reporting"
+              action="action_requisition_dashboard"
+              sequence="10"/>
+
+    <menuitem id="menu_construction_configuration"
+              name="Configuration"
+              parent="menu_construction_root"
+              sequence="99"
+              groups="construction_management.group_construction_manager"/>
+
+    <menuitem id="menu_construction_settings"
+              name="Settings"
+              parent="menu_construction_configuration"
+              action="action_construction_config_settings"
+              sequence="10"/>
+
+</odoo>

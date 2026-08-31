@@ -1,0 +1,44 @@
+flowchart TD
+    subgraph SALES["Sales / CRM"]
+        L["Lead / Opportunity"] --> Q["Quotation (Draft)"]
+        Q --> QC{"Amount > 100k<br/>OR line discount > 15%?"}
+        QC -->|"No"| SOK["Quotation OK to confirm"]
+        QC -->|"Yes"| QRA["Request Approval"]
+        QRA --> QMG["Manager Approval (Construction Manager)"]
+        QMG -->|"Approve"| SOK
+        SOK --> SO["Sales Order (Confirmed)"]
+    end
+
+    SO --> PRJ["Construction Project<br/>type, client, site, contract value,<br/>material budget, site engineers,<br/>analytic account"]
+
+    PRJ --> REQ
+
+    subgraph REQFLOW["Material Requisition - Approval Stages"]
+        REQ["Draft<br/>(Site Engineer)"] -->|"Submit"| PM["PM Approval"]
+        PM -->|"Approve (Project Manager)"| PROC["Procurement Review"]
+        PROC -->|"Approve (Procurement)"| BUD{"Over budget<br/>OR > 200k?"}
+        BUD -->|"No"| APP["Approved"]
+        BUD -->|"Yes"| MGR["Manager Approval"]
+        MGR -->|"Approve (Manager)"| APP
+        PM -->|"Reject"| REJ["Rejected"]
+        PROC -->|"Reject"| REJ
+        MGR -->|"Reject"| REJ
+        REQ -->|"Cancel"| CAN["Cancelled"]
+        PROC -->|"Cancel"| CAN
+        REJ -->|"Reset"| REQ
+        CAN -->|"Reset"| REQ
+    end
+
+    APP --> ROUTE{"Product has<br/>a Bill of Materials?"}
+
+    subgraph FULFIL["Fulfilment (Buy vs Make)"]
+        ROUTE -->|"No - Buy"| RFQ["RFQ -> Purchase Order"]
+        ROUTE -->|"Yes - Make"| MO["Manufacturing Order"]
+        RFQ --> RCPT["Goods Receipt (Inventory)"]
+        MO --> PROD["Produce -> Stock"]
+    end
+
+    RFQ -. "analytic distribution" .-> COST[("Project Cost<br/>Analytic Account")]
+    RCPT --> COST
+    PROD --> COST
+    COST --> DASH["Manager Dashboard<br/>committed / pending / remaining budget"]

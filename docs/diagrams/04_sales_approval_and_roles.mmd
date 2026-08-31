@@ -1,0 +1,30 @@
+flowchart TD
+    subgraph QUOTE["Sales Quotation Approval - Stages"]
+        D["Quotation (Draft / Sent)"] --> CHK{"Needs approval?<br/>amount > 100k<br/>OR max line discount > 15%"}
+        CHK -->|"No"| OK["Approval Status: None -> can confirm"]
+        CHK -->|"Yes"| REQ["Request Approval<br/>Status: To Approve<br/>(activity sent to Manager)"]
+        REQ --> APP["Manager Approves<br/>(Construction Manager)<br/>Status: Approved"]
+        REQ -. "confirm blocked" .-> BLK["Cannot confirm<br/>until approved"]
+        APP --> CONF["Confirm -> Sales Order"]
+        OK --> CONF
+    end
+
+    subgraph ROLES["Construction Roles (who approves what)"]
+        ADM["Administrator"] --> MGR["Construction Manager"]
+        MGR --> PMg["Project Manager"]
+        MGR --> PRC["Procurement Officer"]
+        PMg --> ENG["Site Engineer"]
+        PRC --> ENG
+        ENG -. "raise + submit requisition" .-> T1[" "]
+        PMg -. "approve PM stage" .-> T1
+        PRC -. "approve procurement + fulfil" .-> T1
+        MGR -. "approve budget escalation + quotations" .-> T1
+        ADM -. "manage settings / thresholds" .-> T1
+    end
+
+    classDef green fill:#b7e4c7,stroke:#2d6a4f,color:#000;
+    classDef amber fill:#ffe08a,stroke:#b8860b,color:#000;
+    classDef red fill:#ffb3b3,stroke:#c1121f,color:#000;
+    class APP,OK,CONF green;
+    class REQ amber;
+    class BLK red;

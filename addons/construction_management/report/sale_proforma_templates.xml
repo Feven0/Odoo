@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Add the Amharic company name and Ethiopian TIN/registration line to the
+         repeating page-header band (applies to every printed page of company reports). -->
+    <template id="external_layout_standard_construction" inherit_id="web.external_layout_standard">
+        <xpath expr="//img[hasclass('o_company_logo_small')]" position="after">
+            <div t-if="company.company_name_am"
+                 t-out="company.company_name_am"
+                 class="fw-bold align-self-center ms-2"/>
+        </xpath>
+        <xpath expr="//ul[@name='company_address_list']" position="inside">
+            <li t-if="company.company_registry">
+                Business Reg. No: <span t-esc="company.company_registry"/>
+            </li>
+        </xpath>
+    </template>
+
+    <template id="report_sale_proforma_document">
+        <t t-call="web.external_layout">
+            <t t-set="doc" t-value="o.with_context(lang=o.partner_id.lang)"/>
+            <t t-set="is_proforma" t-value="o.state in ('draft', 'sent')"/>
+            <div class="page">
+
+                <div class="row">
+                    <div class="col-7">
+                        <h3 t-if="o.company_id.company_name_am" class="mt-0"
+                            t-out="o.company_id.company_name_am"/>
+                        <div t-if="o.company_id.vat">
+                            <strong>TIN: </strong><span t-field="o.company_id.vat"/>
+                        </div>
+                        <div t-if="o.company_id.company_registry">
+                            <strong>Business Reg. No: </strong>
+                            <span t-field="o.company_id.company_registry"/>
+                        </div>
+                    </div>
+                    <div class="col-5 text-end">
+                        <h2 class="mt-0">
+                            <span t-if="is_proforma">PROFORMA INVOICE</span>
+                            <span t-else="">SALES ORDER</span>
+                        </h2>
+                        <div><strong>No: </strong><span t-field="o.name"/></div>
+                        <div><strong>Date: </strong><span t-field="o.date_order"/></div>
+                        <div t-if="o.client_order_ref">
+                            <strong>Ref: </strong><span t-field="o.client_order_ref"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-6">
+                        <strong>Bill To:</strong>
+                        <div t-field="o.partner_id"
+                             t-options='{"widget": "contact", "fields": ["name", "address", "phone", "vat"], "no_marker": true}'/>
+                    </div>
+                    <div class="col-6" t-if="o.partner_shipping_id and o.partner_shipping_id != o.partner_id">
+                        <strong>Ship To:</strong>
+                        <div t-field="o.partner_shipping_id"
+                             t-options='{"widget": "contact", "fields": ["name", "address"], "no_marker": true}'/>
+                    </div>
+                </div>
+
+                <table class="table table-sm mt-3">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th class="text-end">Qty</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-end">Disc %</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="o.order_line" t-as="line">
+                            <tr t-if="not line.display_type">
+                                <td><span t-field="line.name"/></td>
+                                <td class="text-end">
+                                    <span t-field="line.product_uom_qty"/>
+                                    <span t-field="line.product_uom"/>
+                                </td>
+                                <td class="text-end"><span t-field="line.price_unit"/></td>
+                                <td class="text-end"><span t-field="line.discount"/></td>
+                                <td class="text-end">
+                                    <span t-field="line.price_subtotal"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr t-elif="line.display_type == 'line_section'">
+                                <td colspan="5"><strong t-field="line.name"/></td>
+                            </tr>
+                            <tr t-elif="line.display_type == 'line_note'">
+                                <td colspan="5"><em t-field="line.name"/></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <div class="row">
+                    <div class="col-6"/>
+                    <div class="col-6">
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Untaxed Amount</td>
+                                <td class="text-end">
+                                    <span t-field="o.amount_untaxed"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Taxes</td>
+                                <td class="text-end">
+                                    <span t-field="o.amount_tax"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Total</strong></td>
+                                <td class="text-end">
+                                    <strong>
+                                        <span t-field="o.amount_total"
+                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </strong>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-6">
+                        <p t-if="o.payment_term_id">
+                            <strong>Payment Terms: </strong>
+                            <span t-field="o.payment_term_id"/>
+                        </p>
+                        <p t-if="o.note"><span t-field="o.note"/></p>
+                    </div>
+                    <div class="col-6 text-center">
+                        <img t-if="o.company_id.stamp"
+                             t-att-src="image_data_uri(o.company_id.stamp)"
+                             style="max-height: 120px;" alt="Company Stamp"/>
+                        <div class="mt-2">_____________________________</div>
+                        <div>Authorized Signature</div>
+                    </div>
+                </div>
+
+                <p class="text-muted mt-3" t-if="is_proforma">
+                    <em>This is a proforma invoice and does not constitute a demand for payment.</em>
+                </p>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_sale_proforma">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="construction_management.report_sale_proforma_document"/>
+            </t>
+        </t>
+    </template>
+
+</odoo>

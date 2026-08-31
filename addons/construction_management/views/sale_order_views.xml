@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_order_form_approval" model="ir.ui.view">
+        <field name="name">sale.order.form.approval.inherit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_confirm'][1]" position="before">
+                <button name="action_request_approval" type="object"
+                        string="Request Approval" class="oe_highlight"
+                        invisible="not needs_approval or approval_state != 'none' or state not in ('draft', 'sent')"/>
+                <button name="action_approve_quotation" type="object"
+                        string="Approve Quotation" class="oe_highlight"
+                        invisible="approval_state != 'to_approve'"
+                        groups="construction_management.group_construction_manager"/>
+            </xpath>
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="needs_approval" invisible="1"/>
+                <field name="approval_threshold" invisible="1"/>
+                <field name="discount_threshold" invisible="1"/>
+                <field name="max_line_discount" invisible="not needs_approval"/>
+                <field name="approval_state" invisible="not needs_approval"/>
+                <field name="approval_reason" invisible="not needs_approval"/>
+                <field name="approved_by" invisible="approval_state != 'approved'"/>
+                <field name="approved_on" invisible="approval_state != 'approved'"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

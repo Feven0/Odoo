@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_material_requisition_document">
+        <t t-call="web.external_layout">
+            <t t-set="doc" t-value="doc.with_context(lang=doc.company_id.partner_id.lang)"/>
+            <div class="page">
+                <div class="oe_structure"/>
+                <h2>
+                    Material Requisition
+                    <span t-field="doc.name"/>
+                </h2>
+
+                <div class="row mt32 mb32">
+                    <div class="col-6">
+                        <strong>Project:</strong>
+                        <span t-field="doc.project_id"/><br/>
+                        <strong>Requested By:</strong>
+                        <span t-field="doc.requested_by"/><br/>
+                        <strong>Status:</strong>
+                        <span t-field="doc.state"/>
+                    </div>
+                    <div class="col-6">
+                        <strong>Request Date:</strong>
+                        <span t-field="doc.date_request"/><br/>
+                        <strong>Required Date:</strong>
+                        <span t-field="doc.required_date"/><br/>
+                        <strong>Priority:</strong>
+                        <span t-field="doc.priority"/>
+                    </div>
+                </div>
+
+                <table class="table table-sm o_main_table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Description</th>
+                            <th class="text-end">Quantity</th>
+                            <th>UoM</th>
+                            <th class="text-end">Est. Unit Price</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="doc.line_ids" t-as="line">
+                            <td><span t-field="line.product_id"/></td>
+                            <td><span t-field="line.name"/></td>
+                            <td class="text-end"><span t-field="line.product_qty"/></td>
+                            <td><span t-field="line.product_uom_id"/></td>
+                            <td class="text-end"><span t-field="line.price_unit"/></td>
+                            <td class="text-end">
+                                <span t-field="line.price_subtotal"
+                                      t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="5" class="text-end"><strong>Estimated Total</strong></td>
+                            <td class="text-end">
+                                <strong>
+                                    <span t-field="doc.estimated_total"
+                                          t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                </strong>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <p t-if="doc.notes">
+                    <strong>Notes:</strong><br/>
+                    <span t-field="doc.notes"/>
+                </p>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_material_requisition">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="construction_management.report_material_requisition_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>

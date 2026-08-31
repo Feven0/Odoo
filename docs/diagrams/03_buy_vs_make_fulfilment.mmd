@@ -1,0 +1,27 @@
+flowchart TD
+    APP["Requisition Approved"] --> LOOP["For each material line"]
+    LOOP --> BOM{"Product has a<br/>manufacturing BoM?"}
+
+    BOM -->|"No -> BUY"| VEN{"Vendor configured<br/>on product?"}
+    VEN -->|"No"| ERR["Block approval:<br/>set vendor or BoM"]
+    VEN -->|"Yes"| GRP["Group buy lines by vendor"]
+    GRP --> RFQ["Create RFQ / Purchase Order<br/>origin = requisition ref<br/>analytic distribution = project"]
+    RFQ --> POC["PO confirmation<br/>(double validation if > 50k)"]
+    POC --> RCPT["Goods Receipt (Inventory)"]
+
+    BOM -->|"Yes -> MAKE"| MO["Create Manufacturing Order<br/>bom_id + qty<br/>origin = requisition ref"]
+    MO --> WRK["Produce (components + workcenters)"]
+    WRK --> STK["Finished goods -> Stock"]
+
+    RCPT --> COST[("Project Cost Roll-up<br/>Analytic Account")]
+    STK --> COST
+    COST --> BUDV["Project budget:<br/>committed / pending / remaining<br/>updated live"]
+
+    classDef buy fill:#cfe2ff,stroke:#084298,color:#000;
+    classDef make fill:#ffe08a,stroke:#b8860b,color:#000;
+    classDef cost fill:#b7e4c7,stroke:#2d6a4f,color:#000;
+    classDef err fill:#ffb3b3,stroke:#c1121f,color:#000;
+    class RFQ,POC,RCPT,GRP,VEN buy;
+    class MO,WRK,STK make;
+    class COST,BUDV cost;
+    class ERR err;
